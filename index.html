@@ -97,60 +97,47 @@
     </footer>
 
    <script>
-        // REEMPLAZA ESTA URL CON TU LINK COPIADO DE GOOGLE APPS SCRIPT
-        const WEB_APP_URL = "AQUÍ_PEGA_TU_URL_DE_APPS_SCRIPT_TERMINADA_EN_EXEC";
+       function handleFormSubmit(event) {
+    event.preventDefault();
+    
+    const submitButton = event.target.querySelector('button[type="submit"]');
+    const name = document.getElementById('full-name').value.trim();
+    const code = document.getElementById('raffle-code').value.trim();
 
-        function validateDigitsOnly(input) {
-            input.value = input.value.replace(/\D/g, '');
-        }
+    if (code.length !== 18) {
+        alert("Error: El código debe contener exactamente 18 dígitos.");
+        return;
+    }
 
-        function handleFormSubmit(event) {
-            event.preventDefault();
-            
-            const submitButton = event.target.querySelector('button[type="submit"]');
-            const name = document.getElementById('full-name').value.trim();
-            const code = document.getElementById('raffle-code').value.trim();
+    submitButton.disabled = true;
+    submitButton.innerText = "Enviando registro...";
 
-            if (code.length !== 18) {
-                alert("Error: El código debe contener exactamente 18 dígitos.");
-                return;
-            }
+    // Estructuramos los datos como parámetros de URL compatibles con "no-cors"
+    const formData = new URLSearchParams();
+    formData.append('name', name);
+    formData.append('code', code);
 
-            // Deshabilitar el botón temporalmente para evitar que le den click muchas veces seguidas
-            submitButton.disabled = true;
-            submitButton.innerText = "Enviando registro...";
-
-            // Empaquetar los datos en formato JSON para el script
-            const payload = {
-                name: name,
-                code: code
-            };
-
-            // Enviar la petición de manera asíncrona hacia Google Sheets
-            fetch(WEB_APP_URL, {
-                method: "POST",
-                mode: "no-cors", // Evita bloqueos de seguridad del navegador entre dominios
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(payload)
-            })
-            .then(() => {
-                // Debido al modo 'no-cors', no podemos leer la respuesta exacta, 
-                // pero si el fetch no falló, significa que llegó de forma segura a Google.
-                alert("¡Registro exitoso! Tus datos han sido guardados correctamente para la dinámica.");
-                document.getElementById('raffle-form').reset();
-            })
-            .catch(error => {
-                console.error("Error al enviar:", error);
-                alert("Hubo un problema de conexión al guardar los datos. Inténtalo de nuevo.");
-            })
-            .finally(() => {
-                // Restaurar el botón original
-                submitButton.disabled = false;
-                submitButton.innerText = "Enviar Registro Seguro";
-            });
-        }
+    fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors", 
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: formData.toString()
+    })
+    .then(() => {
+        alert("¡Registro exitoso! Tus datos han sido guardados correctamente para la dinámica.");
+        document.getElementById('raffle-form').reset();
+    })
+    .catch(error => {
+        console.error("Error al enviar:", error);
+        alert("Hubo un problema de conexión al guardar los datos. Inténtalo de nuevo.");
+    })
+    .finally(() => {
+        submitButton.disabled = false;
+        submitButton.innerText = "Enviar Registro Seguro";
+    });
+}
     </script>
 
 </body>
